@@ -1,0 +1,46 @@
+name: "ArgoCD Tag Update Dispatch"
+description: "Composite action to dispatch a tag-update event to a target repository with payload for ArgoCD automation."
+author: "osnatashush"
+branding:
+  icon: "send"
+  color: "blue"
+
+inputs:
+  environment:
+    description: "The environment to deploy to"
+    required: false
+  applications:
+    description: "The list of applications to deploy, comma separated"
+    required: true
+  cluster_name:
+    description: "The cluster to deploy to"
+    required: true
+  tag:
+    description: "The image tag to deploy"
+    required: true
+  project:
+    description: "The project to deploy to"
+    required: true
+  repository:
+    description: "The target owner/repo to send repository-dispatch to (e.g., org/argocd-configs)"
+    required: true
+  token:
+    description: "The PAT to use for repository-dispatch (e.g., secrets.ACTIONS_PAT)"
+    required: true
+
+runs:
+  using: "composite"
+  steps:
+    - name: Dispatch tag update to target repository
+      uses: peter-evans/repository-dispatch@v3
+      with:
+        token: ${{ inputs.token }}
+        repository: ${{ inputs.repository }}
+        event-type: tag-update
+        client-payload: |
+          {
+            "tag": "${{ inputs.tag }}",
+            "cluster_name": "${{ inputs.cluster_name }}",
+            "project": "${{ inputs.project }}",
+            "applications": "${{ inputs.applications }}"
+          }
